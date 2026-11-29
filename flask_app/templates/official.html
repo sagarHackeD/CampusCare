@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Official dashboard · CampusCare{% endblock %}
+{% block content %}
+<header class="topbar">
+    <a class="brand" href="{{ url_for('official') }}"><span class="brand-mark">C</span> CampusCare <span class="portal-label">OFFICIAL PORTAL</span></a>
+    <nav><span class="welcome">Hi, {{ session.user.full_name }}</span><a class="nav-link" href="{{ url_for('logout') }}">Sign out</a></nav>
+</header>
+<main class="page-shell">
+    <section class="page-heading">
+        <div><p class="eyebrow">SERVICE TEAM</p><h1>Complaint dashboard</h1><p class="muted">Review reports and keep the community informed.</p></div>
+        <div class="official-count"><strong>{{ complaints|length }}</strong><span>total requests</span></div>
+    </section>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="notice {{ 'error' if category == 'error' else '' }}">{{ message }}</div>
+    {% endfor %}
+    {% if not complaints %}<div class="empty-state"><span class="empty-icon">⌁</span><h3>Nothing to work on yet</h3><p>New community complaints will appear here.</p></div>{% endif %}
+    <section class="official-list">
+        {% for complaint in complaints %}
+            <article class="official-card">
+                <div class="official-card-main">
+                    <div class="card-topline"><span class="reference">REQUEST #{{ complaint.id }} · {{ complaint.category }}</span><span class="status status-{{ complaint.status }}">{{ complaint.status|status_name }}</span></div>
+                    <h2>{{ complaint.title }}</h2>
+                    <p>{{ complaint.description }}</p>
+                    <div class="meta-row"><span>⌖ {{ complaint.location }}</span><span>Reported by {{ complaint.reporter_name }}</span></div>
+                    <p class="card-date">{{ complaint.reporter_email }} · {{ complaint.created_at|display_date }}</p>
+                    {% if complaint.photo_path %}<a href="{{ url_for('uploaded_file', filename=complaint.photo_path.replace('uploads/', '', 1)) }}" target="_blank" rel="noopener"><img class="complaint-photo" src="{{ url_for('uploaded_file', filename=complaint.photo_path.replace('uploads/', '', 1)) }}" alt="Photo attached to complaint"></a>{% endif %}
+                    {% if complaint.latitude is not none and complaint.longitude is not none %}
+                        <a class="map-link" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ complaint.latitude }}&mlon={{ complaint.longitude }}#map=18/{{ complaint.latitude }}/{{ complaint.longitude }}">View GPS location ↗</a>
+                    {% endif %}
+                    {% if updates_by_complaint.get(complaint.id) %}
+                        <div class="official-history"><strong>Update history</strong>
+                            {% for update in updates_by_complaint[complaint.id] %}
+                                <p><span class="history-status">{{ update.status|status_name }}</span> · {{ update.message }} <time>{{ update.created_at|display_date }}</time>{% if update.photo_path %}<a href="{{ url_for('uploaded_file', filename=update.photo_path.replace('uploads/', '', 1)) }}" target="_blank" rel="noopener">View photo</a>{% endif %}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <form method="post" enctype="multipart/form-data" class="official-update">
+                    <input type="hidden" name="complaint_id" value="{{ complaint.id }}">
+                    <p class="eyebrow">POST AN UPDATE</p>
+                    <label>Status<select name="status" required>{% for value, label in statuses.items() %}<option value="{{ value }}" {{ 'selected' if complaint.status == value else '' }}>{{ label }}</option>{% endfor %}</select></label>
+                    <label>Progress note<textarea name="message" rows="3" placeholder="Describe what was done or what happens next..." required></textarea></label>
+                    <label class="upload-box">Completion photo <span class="optional">Optional</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+                    <button class="button primary full-width" type="submit">Save update</button>
+                </form>
+            </article>
+        {% endfor %}
+    </section>
+</main>
+{% endblock %}

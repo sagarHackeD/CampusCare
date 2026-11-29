@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sign in · CampusCare{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<main class="auth-card">
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark">C</span> CampusCare</a>
+    <p class="eyebrow">CAMPUS SERVICE DESK</p>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to report an issue or manage campus requests.</p>
+    {% if error %}<div class="notice error">{{ error }}</div>{% endif %}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="notice {{ 'error' if category == 'error' else '' }}">{{ message }}</div>
+    {% endfor %}
+    <form method="post" class="form-stack">
+        <label>Email address<input name="email" type="email" required value="{{ request.form.email or '' }}"></label>
+        <label>Password<input name="password" type="password" required></label>
+        <button class="button primary full-width" type="submit">Sign in</button>
+    </form>
+    <p class="auth-footer">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</main>
+{% endblock %}
