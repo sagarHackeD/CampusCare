@@ -136,7 +136,7 @@ def save_upload(field_name):
 
 @app.route("/style.css")
 def style():
-    return send_from_directory(ROOT_DIR, "style.css")
+    return send_from_directory(BASE_DIR, "style.css")
 
 
 @app.route("/uploads/<path:filename>")
